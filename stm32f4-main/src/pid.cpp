@@ -1,8 +1,18 @@
 #include "pid.hpp"
 
 // DEBUG VARIABLES
-// float real_angle_x, real_angle_y;
-// float set_angle_x, set_angle_y;
+float debug_real_angle_x, debug_real_angle_y;
+float debug_set_angle_x, debug_set_angle_y;
+float debug_integralX = 0.0F;
+float debug_integralY = 0.0F;
+float debug_partP_x = 0.0F;
+float debug_partP_y = 0.0F;
+float debug_partI_x = 0.0F;
+float debug_partI_y = 0.0F;
+float debug_partD_x = 0.0F;
+float debug_partD_y = 0.0F;
+float debug_output_x = 0.0F;
+float debug_output_y = 0.0F;
 
 void Pid::outputClamp(float& candidate, float& integral, float currentIntegral) {
     using namespace PID_SETUP;
@@ -40,8 +50,8 @@ void Pid::complementaryFilter() {
     realAngle.x = alpha * (realAngle.x + gyro.x) + (1 - alpha) * acc.x;
 
     // DEBUG VARIABLES
-    // real_angle_x = realAngle.x;
-    // real_angle_y = realAngle.y;
+    debug_real_angle_x = realAngle.x;
+    debug_real_angle_y = realAngle.y;
 }
 
 void Pid::inputToAngle(int16_t roll, int16_t pitch) {
@@ -49,8 +59,8 @@ void Pid::inputToAngle(int16_t roll, int16_t pitch) {
     setAngle.y = static_cast<float>(pitch )* PID_SETUP::SCALE;
 
     // DEBUG VARIABLES
-    // set_angle_x = setAngle.x;
-    // set_angle_y = setAngle.y;
+    debug_set_angle_x = setAngle.x;
+    debug_set_angle_y = setAngle.y;
 }
 
 void Pid::calculatePID() {
@@ -96,6 +106,18 @@ void Pid::calculatePID() {
     // CLAMP AND ANTI-WINDUP
     outputClamp(outRoll, integralX, currentIntegralX);
     outputClamp(outPitch, integralY, currentIntegralY);
+
+    // DEBUG
+    debug_integralX = integralX;
+    debug_integralY = integralY;
+    debug_partP_x = outP_x;
+    debug_partP_y = outP_y;
+    debug_partI_x = outI_x;
+    debug_partI_y = outI_y;
+    debug_partD_x = outD_x;
+    debug_partD_y = outD_y;
+    debug_output_x = outRoll;
+    debug_output_y = outPitch;
 
     // OUTPUT
     pidOutput.roll = outRoll;

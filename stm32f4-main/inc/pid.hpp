@@ -7,7 +7,7 @@
 
 namespace PID_SETUP {
     constexpr float MAX_INPUT = 255.0F;
-    constexpr float MAX_ANGLE = 45.0F;
+    constexpr float MAX_ANGLE = 30.0F;
     constexpr float SCALE = MAX_ANGLE / MAX_INPUT;
     constexpr float MAX_OUTPUT = 250.0f;
     constexpr float MIN_OUTPUT = -250.0f;
@@ -28,9 +28,9 @@ class Pid {
         static constexpr float dt = 0.002F;
         static constexpr float PI = 3.14159265F;
         static constexpr float RadianToDegree = 180.0F/PI;
-        static constexpr float Kp = 1.5F;
-        static constexpr float Ki = 0.1F;
-        static constexpr float Kd = 0.2F;
+        static constexpr float Kp = 0.5F;
+        static constexpr float Ki = 0.03F;
+        static constexpr float Kd = 0.1F;
 
         static constexpr float CUTOFF_FREQ = 50.0F;
         
