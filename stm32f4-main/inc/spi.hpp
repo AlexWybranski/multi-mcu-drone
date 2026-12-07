@@ -10,8 +10,10 @@ extern "C" {
 #include "gpio.hpp"
 
 namespace SPI_SETUP {
-    constexpr uint32_t CR1_BR_VAL = (0b101U << 3U); // pclk/64 -> 48 MHz / 64 = 750 kHz
-    constexpr uint32_t CR1_BR_HIGHSPEED_VAL = (0b010U << 3U); // pclk/8 -> 48 MHz / 8 = 6 mHz
+    constexpr uint32_t CR1_BR_750K = (0b101U << 3U); // pclk/64 -> 48 MHz / 64 = 750 kHz
+    constexpr uint32_t CR1_BR_1P5M = (0b100U << 3U); // pclk/32 -> 48 MHz / 32 = 1.5 mHz
+    constexpr uint32_t CR1_BR_3M = (0b011U << 3U); // pclk/16 -> 48 MHz / 16 = 3 mHz
+    constexpr uint32_t CR1_BR_6M = (0b010U << 3U); // pclk/8 -> 48 MHz / 8 = 6 mHz
     constexpr uint32_t CR1_SSM = (0b1U << 9U);
     constexpr uint32_t CR1_SSI = (0b1U << 8U);
     constexpr uint32_t CR1_CPHA = (0b1U << 0U);

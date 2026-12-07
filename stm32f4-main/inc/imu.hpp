@@ -75,7 +75,9 @@ namespace LSM6DS3 {
         constexpr uint8_t CTRL1_XL_REG_VAL =    (0b10001000U); //1.66kHz, +/-4g scale
         constexpr uint8_t CTRL2_G_REG_VAL =     (0b10000100U); //1.66kHz, 500 dps scale
         constexpr uint8_t CTRL3_C_REG_VAL =     (0b00100100U); //INT pads goes active when low, pushpull mode, 4 wire spi, address incrementation, little endian
-        constexpr uint8_t CTRL6_C_REG_VAL =     (0b00000010U); //168 Hz low pass filter
+        constexpr uint8_t CTRL4_C_REG_VAL =     (0b00000110U); //ENABLE LOW PASS FILTER
+        constexpr uint8_t CTRL6_C_REG_VAL =     (0b00000011U); //168 Hz low pass filter
+        constexpr uint8_t CTRL8_XL_REG_VAL =    (0b11100000U); //168 Hz low pass filter
     }
 
     namespace PreparedRegsAddresses {
@@ -86,6 +88,8 @@ namespace LSM6DS3 {
         constexpr uint8_t WRITE_INT1_CTRL = (static_cast<uint8_t>(LSM6DS3_regs::INT1_CTRL));
         constexpr uint8_t READ_DATA =       (static_cast<uint8_t>(LSM6DS3_regs::OUTX_L_G) | (0b1U << 7U));
         constexpr uint8_t WRITE_CTRL6_C =   (static_cast<uint8_t>(LSM6DS3_regs::CTRL6_C));
+        constexpr uint8_t WRITE_CTRL4_C =   (static_cast<uint8_t>(LSM6DS3_regs::CTRL4_C) | (0b1U << 7U));
+        constexpr uint8_t WRITE_CTRL8_XL =  (static_cast<uint8_t>(LSM6DS3_regs::CTRL8_XL) | (0b1U << 7U));
     }
 
     constexpr std::size_t SPI_CONFIG_SEQUENCE_LENGTH = 2U;
@@ -111,6 +115,14 @@ namespace LSM6DS3 {
     constexpr std::array<uint8_t, SPI_CONFIG_SEQUENCE_LENGTH> ctrl6_c_conf_array {
         PreparedRegsAddresses::WRITE_CTRL6_C,
         PreconfiguredRegsValues::CTRL6_C_REG_VAL,
+    };
+    constexpr std::array<uint8_t, SPI_CONFIG_SEQUENCE_LENGTH> ctrl4_c_conf_array {
+        PreparedRegsAddresses::WRITE_CTRL4_C,
+        PreconfiguredRegsValues::CTRL4_C_REG_VAL,
+    };
+    constexpr std::array<uint8_t, SPI_CONFIG_SEQUENCE_LENGTH> ctrl8_xl_conf_array {
+        PreparedRegsAddresses::WRITE_CTRL8_XL,
+        PreconfiguredRegsValues::CTRL8_XL_REG_VAL,
     };
     constexpr std::array<uint8_t, SENSOR_DATA_READ_SEQUENCE_LENGTH> dataReadSequence {
         PreparedRegsAddresses::READ_DATA,

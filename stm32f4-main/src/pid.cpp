@@ -21,8 +21,16 @@ void Pid::outputClamp(float& candidate, float& integral, float currentIntegral) 
         candidate = MAX_OUTPUT;
         integral -= currentIntegral;
     }
+    if (integral > MAX_INTEGRAL) {
+        integral = MAX_INTEGRAL;
+        integral -= currentIntegral;
+    }
     if (candidate < MIN_OUTPUT) {
         candidate = MIN_OUTPUT;
+        integral -= currentIntegral;
+    }
+    if (integral < MIN_INTEGRAL) {
+        integral = MIN_INTEGRAL;
         integral -= currentIntegral;
     }
 }
@@ -46,7 +54,7 @@ void Pid::calculateAxisValuesGyro(ImuDataNormalized& imuData) {
 }
 
 void Pid::complementaryFilter() {
-    realAngle.y = alpha * (realAngle.y + gyro.y) + (1 - alpha) * acc.y;
+    realAngle.y = (alpha * (realAngle.y + gyro.y) + (1 - alpha) * acc.y);
     realAngle.x = alpha * (realAngle.x + gyro.x) + (1 - alpha) * acc.x;
 
     // DEBUG VARIABLES
@@ -56,7 +64,7 @@ void Pid::complementaryFilter() {
 
 void Pid::inputToAngle(int16_t roll, int16_t pitch) {
     setAngle.x = static_cast<float>(roll) * PID_SETUP::SCALE;
-    setAngle.y = static_cast<float>(pitch )* PID_SETUP::SCALE;
+    setAngle.y = static_cast<float>(pitch) * PID_SETUP::SCALE;
 
     // DEBUG VARIABLES
     debug_set_angle_x = setAngle.x;
@@ -68,7 +76,7 @@ void Pid::calculatePID() {
     float outP_y{0.0F}, outI_y{0.0F}, outD_y{0.0F};
 
     // ERRORS
-    float errorY = setAngle.y - realAngle.y;
+    float errorY = setAngle.y - (realAngle.y + 2.4F);
     float errorX = setAngle.x - realAngle.x;
 
     // P

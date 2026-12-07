@@ -11,6 +11,8 @@ namespace PID_SETUP {
     constexpr float SCALE = MAX_ANGLE / MAX_INPUT;
     constexpr float MAX_OUTPUT = 250.0f;
     constexpr float MIN_OUTPUT = -250.0f;
+    constexpr float MAX_INTEGRAL = 50.0f;
+    constexpr float MIN_INTEGRAL = -50.0f;
 };
 
 struct AxisValues {
@@ -28,9 +30,9 @@ class Pid {
         static constexpr float dt = 0.002F;
         static constexpr float PI = 3.14159265F;
         static constexpr float RadianToDegree = 180.0F/PI;
-        static constexpr float Kp = 0.5F;
-        static constexpr float Ki = 0.03F;
-        static constexpr float Kd = 0.1F;
+        static constexpr float Kp = 2.0F;
+        static constexpr float Ki = 0.6F;
+        static constexpr float Kd = 0.3F;
 
         static constexpr float CUTOFF_FREQ = 50.0F;
         

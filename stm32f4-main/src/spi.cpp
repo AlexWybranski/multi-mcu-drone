@@ -7,7 +7,7 @@ void SpiHandle::init(uint32_t CS_PIN_NUM) {
 
     uint32_t cr1RegMask = 0;
     cr1RegMask |=   (
-                        CR1_BR_VAL | 
+                        CR1_BR_750K | 
                         CR1_SSM |
                         CR1_SSI |
                         CR1_MSTR |

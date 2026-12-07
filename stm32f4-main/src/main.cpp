@@ -266,11 +266,11 @@ int main() {
     
     TaskHandle_t receiverTaskPtr = getReceiverTaskHandle();
     TaskHandle_t flightControlTaskPtr = getFlightControlTaskHandle();
-    TaskHandle_t telemetryTaskPtr = getTelemetryTaskHandle();
+    //TaskHandle_t telemetryTaskPtr = getTelemetryTaskHandle();
     
     dma1s3_spirx.init(spi2.getDataRegAddr(), flightControlTaskPtr);
     dma1s4_spitx.init(spi2.getDataRegAddr(), nullptr);
-    dma1s5_telemetry_rx.init(uart2.getDataRegAddr(), telemetryTaskPtr);
+    //dma1s5_telemetry_rx.init(uart2.getDataRegAddr(), telemetryTaskPtr);
     dma2s5_uartrx.init(uart1.getDataRegAddr(), receiverTaskPtr);
     dma2s1_m1.init(tim1.getCh1Address(), nullptr);
     dma2s2_m2.init(tim1.getCh2Address(), nullptr);
@@ -279,18 +279,28 @@ int main() {
     
     spi2.init(GPIOB_PINS::SPI2_SCS);
     uart1.init();
+    // uart1.enableIdleLineInterrupt();
 
-    uart2.init();
-    uart2.enableIdleLineInterrupt();
+    // uart1.setDmaFunc([]() {
+    //     return dma2s5_uartrx.checkBuffer();
+    // });
 
-    uart2.setDmaFunc([]() {
-        return dma1s5_telemetry_rx.checkBuffer();
-    }); // Passing lambda which executes DmaStream method to avoid passing complicated template object to another class
+    // uart1.setDmaResetFunc([]() {
+    //     dma2s5_uartrx.disableStream();
+    //     dma2s5_uartrx.enableStream();
+    // });
 
-    uart2.setDmaResetFunc([]() {
-        dma1s5_telemetry_rx.disableStream();
-        dma1s5_telemetry_rx.enableStream();
-    });
+    // uart2.init();
+    // uart2.enableIdleLineInterrupt();
+
+    // uart2.setDmaFunc([]() {
+    //     return dma1s5_telemetry_rx.checkBuffer();
+    // }); // Passing lambda which executes DmaStream method to avoid passing complicated template object to another class
+
+    // uart2.setDmaResetFunc([]() {
+    //     dma1s5_telemetry_rx.disableStream();
+    //     dma1s5_telemetry_rx.enableStream();
+    // });
 
     initIRQs(nvic);
     

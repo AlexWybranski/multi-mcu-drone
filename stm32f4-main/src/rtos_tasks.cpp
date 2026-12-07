@@ -29,6 +29,7 @@ int16_t debug_pitch{};
 int16_t debug_roll{};
 uint8_t debug_buttonReg{};
 uint16_t debug_batteryLevel{};
+uint16_t debug_spiFailTrap{};
 //NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
 
 TaskHandle_t getReceiverTaskHandle() {
@@ -155,6 +156,7 @@ void receiverTask(void* pvParameters) {
             rawDataAddress = 0U;
         } else {
             if (isInitialized) {
+                gpio.setPinState(true, GPIOC_PINS::USER_DIODE);
                 xTaskNotifyGive(failsafeTaskHandle);
             }
         }
@@ -171,6 +173,7 @@ void flightControlTask(void* pvParameters) {
     auto& m4 = ctx->m4_ptr;
 
     std::array<uint8_t, DMA_SETUP::SPI_NDTR_VAL> imuData{};
+    std::array<uint8_t, DMA_SETUP::SPI_NDTR_VAL> imuFail{}; //filled with zeroes
     uint8_t* imuDataStartPtr = &imuData[1];
     ImuTelemetry imuDataRaw{};
     ImuDataNormalized imuDataNormalized{};
@@ -186,6 +189,14 @@ void flightControlTask(void* pvParameters) {
     bool engineArmed = false;
     bool hasLanded = false;
     bool packetUpdated = false;
+    bool isNotWorking = false;
+
+    spi.setCsHigh();
+    vTaskDelay(pdMS_TO_TICKS(5));
+    spi.setCsLow();
+    vTaskDelay(pdMS_TO_TICKS(5));
+    spi.setCsHigh();
+    vTaskDelay(pdMS_TO_TICKS(5));
 
     if(!initImu(spi)) {
         return;
@@ -206,10 +217,19 @@ void flightControlTask(void* pvParameters) {
         );
         
         spi.DMAendTransfer();
-        
+
+        isNotWorking = (imuData == imuFail);
+  
         taskENTER_CRITICAL();
-            std::memcpy(imuData.data(), std::bit_cast<uint8_t*>(dataAddress), LSM6DS3::SENSOR_DATA_READ_SEQUENCE_LENGTH);
+        std::memcpy(imuData.data(), std::bit_cast<uint8_t*>(dataAddress), LSM6DS3::SENSOR_DATA_READ_SEQUENCE_LENGTH);
         taskEXIT_CRITICAL();
+        
+        if (isNotWorking) {
+            if(!initImu(spi)) {
+                xTaskNotifyGive(failsafeTaskHandle);
+            }
+            debug_spiFailTrap++;
+        }
 
         packetUpdated = g_packetUpdated.load();
 
@@ -236,6 +256,10 @@ void flightControlTask(void* pvParameters) {
 
         hasLanded = g_hasLanded.load();
 
+        if (packet.throttle < 10U) {
+            pid.resetIntegrals();
+        }
+
         pid.calculatePID();
 
         MotorMixer::mixMotors(packet, pid.pidOutput, motors);
@@ -256,7 +280,7 @@ void flightControlTask(void* pvParameters) {
         tim.disableTimDShot();
         if(engineArmed) {
             m1.assembleDshotBuffer(motors.motor_1, false);
-            m2.assembleDshotBuffer(motors.motor_2, false);
+            m2.assembleDshotBuffer(motors.motor_2, true);
             m3.assembleDshotBuffer(motors.motor_3, false);
             m4.assembleDshotBuffer(motors.motor_4, false);
             // DEBUG
@@ -266,7 +290,7 @@ void flightControlTask(void* pvParameters) {
             duty_m4 = motors.motor_4;
         } else {
             m1.assembleDshotBuffer(0U, false);
-            m2.assembleDshotBuffer(0U, false);
+            m2.assembleDshotBuffer(0U, true);
             m3.assembleDshotBuffer(0U, false);
             m4.assembleDshotBuffer(0U, false);
 
@@ -292,7 +316,7 @@ void failsafeTask(void* pvParameters) {
 
     DroneControlData failsafeControl{};
 
-    bool hasLanded = false;
+    bool finished = false;
     
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     
@@ -301,22 +325,36 @@ void failsafeTask(void* pvParameters) {
         vTaskDelete(telemetryTaskHandle);
     taskEXIT_CRITICAL();
 
+    failsafeControl = std::bit_cast<DroneControlData>(rawPacket.load());
+
+    if (failsafeControl.buttonControlReg & ControlRegister::ENGINE_ARM) {
+        finished = false;
+    } else {
+        finished = true;
+    }
+
     while(1) {
-        for (uint8_t i = 128U; i > 0; i--) {
-            failsafeControl.pitch = 0;
-            failsafeControl.roll = 0;
-            failsafeControl.throttle = i;
-            failsafeControl.buttonControlReg = (0U | ControlRegister::NO_PAD);
-            
-            rawPacket.store(std::bit_cast<uint32_t>(failsafeControl));
-            vTaskDelay(pdMS_TO_TICKS(10));
+        if (!finished) {
+            for (uint8_t i = 100U; i > 0; i--) {
+                failsafeControl.pitch = 0;
+                failsafeControl.roll = 0;
+                failsafeControl.throttle = i;
+                failsafeControl.buttonControlReg = (0U | ControlRegister::ENGINE_ARM);
+                
+                rawPacket.store(std::bit_cast<uint32_t>(failsafeControl));
+                g_packetUpdated.store(true);
+                vTaskDelay(pdMS_TO_TICKS(50));
+            }
         }
-        hasLanded = true;
-        g_hasLanded.store(hasLanded);
+        finished = true;
+        failsafeControl = {0U, 0U, 0U, 0U};
+        rawPacket.store(std::bit_cast<uint32_t>(failsafeControl));
+        g_packetUpdated.store(true);
         vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
 
+// DEAD CODE
 void telemetryTask(void *pvParameters) {
     static_cast<void>(pvParameters);
 
@@ -332,7 +370,7 @@ void telemetryTask(void *pvParameters) {
             0,
             0xFFFFFFFF,
             &rawDataAddress,
-            pdMS_TO_TICKS(1000)
+            pdMS_TO_TICKS(5000)
         ) == pdPASS) {
             rawDataPtr = std::bit_cast<uint8_t*>(rawDataAddress);
 
