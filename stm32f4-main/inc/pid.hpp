@@ -27,12 +27,12 @@ struct PidOutput {
 
 class Pid {
     private:
-        static constexpr float dt = 0.002F;
+        static constexpr float dt = 0.001F;
         static constexpr float PI = 3.14159265F;
         static constexpr float RadianToDegree = 180.0F/PI;
         static constexpr float Kp = 2.0F;
         static constexpr float Ki = 0.6F;
-        static constexpr float Kd = 0.3F;
+        static constexpr float Kd = 0.7F;
 
         static constexpr float CUTOFF_FREQ = 50.0F;
         

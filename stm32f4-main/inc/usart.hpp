@@ -55,8 +55,16 @@ class UsartHandle {
 
         void enableIdleLineInterrupt();
 
+        /*
+            @param: DmaFunc -> method which checks if whole package was received by dma stream
+            @note: Use lambda to execute methods from dma template class
+        */
         void setDmaFunc(DmaFunc func);
 
+        /*
+            @param: DmaResetFunc -> method which resets dma stream
+            @note: Use lambda to execute methods from dma template class
+        */
         void setDmaResetFunc(DmaResetFunc func);
 
         void handleIRQ();

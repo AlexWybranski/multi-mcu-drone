@@ -6,17 +6,17 @@ namespace {
     std::array<StackType_t, RTOS_INFO::RECEIVER_TASK_STACK_DEPTH> receiverTaskStack;
     std::array<StackType_t, RTOS_INFO::FLIGHT_CONTROL_TASK_STACK_DEPTH> flightControlTaskStack;
     std::array<StackType_t, RTOS_INFO::FAILSAFE_TASK_STACK_DEPTH> failsafeTaskStack;
-    std::array<StackType_t, RTOS_INFO::TELEMETRY_TASK_STACK_DEPTH> telemetryTaskStack;
+    //std::array<StackType_t, RTOS_INFO::TELEMETRY_TASK_STACK_DEPTH> telemetryTaskStack;
 
     StaticTask_t receiverTaskBuffer;
     StaticTask_t flightControlTaskBuffer;
     StaticTask_t failsafeTaskBuffer;
-    StaticTask_t telemetryTaskBuffer;
+    //StaticTask_t telemetryTaskBuffer;
 
     TaskHandle_t receiverTaskHandle = nullptr;
     TaskHandle_t flightControlTaskHandle = nullptr;
     TaskHandle_t failsafeTaskHandle = nullptr;
-    TaskHandle_t telemetryTaskHandle = nullptr;
+    // TaskHandle_t telemetryTaskHandle = nullptr;
 }
 //NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
 
@@ -44,9 +44,9 @@ TaskHandle_t getFailsafeTaskHandle() {
     return failsafeTaskHandle;
 }
 
-TaskHandle_t getTelemetryTaskHandle() {
-    return telemetryTaskHandle;
-}
+// TaskHandle_t getTelemetryTaskHandle() {
+//     return telemetryTaskHandle;
+// }
 
 //global variable secured by atomic and critical sections
 //NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
@@ -91,15 +91,15 @@ void initTasks(flightControlTaskContext* flightControlTaskCtx, receiverTaskConte
         &failsafeTaskBuffer
     );
 
-    telemetryTaskHandle = xTaskCreateStatic(
-        telemetryTask,
-        "telemetryTask",
-        RTOS_INFO::TELEMETRY_TASK_STACK_DEPTH,
-        nullptr,
-        RTOS_INFO::TELEMETRY_TASK_PRIORITY,
-        telemetryTaskStack.data(),
-        &telemetryTaskBuffer
-    );
+    // telemetryTaskHandle = xTaskCreateStatic(
+    //     telemetryTask,
+    //     "telemetryTask",
+    //     RTOS_INFO::TELEMETRY_TASK_STACK_DEPTH,
+    //     nullptr,
+    //     RTOS_INFO::TELEMETRY_TASK_PRIORITY,
+    //     telemetryTaskStack.data(),
+    //     &telemetryTaskBuffer
+    // );
 }
 
 void receiverTask(void* pvParameters) {
@@ -138,6 +138,7 @@ void receiverTask(void* pvParameters) {
                 badPacketsCounter = (badPacketsCounter > 0) ? badPacketsCounter - 1 : 0;
 
                 if ((receivedPacket.controlData.buttonControlReg & ControlRegister::NO_PAD) && isInitialized) {
+                    gpio.setPinState(true, GPIOC_PINS::USER_DIODE);
                     xTaskNotifyGive(failsafeTaskHandle);
                 }
 
@@ -186,10 +187,10 @@ void flightControlTask(void* pvParameters) {
 
     TickType_t xLastWakeTime = xTaskGetTickCount();
 
-    bool engineArmed = false;
-    bool hasLanded = false;
-    bool packetUpdated = false;
-    bool isNotWorking = false;
+    bool engineArmed{false};
+    bool hasLanded{false};
+    bool packetUpdated{false};
+    bool isNotWorking{false};
 
     spi.setCsHigh();
     vTaskDelay(pdMS_TO_TICKS(5));
@@ -203,7 +204,7 @@ void flightControlTask(void* pvParameters) {
     } 
 
     while(1) {
-        xTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(2));
+        xTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
 
         ctx->dmaResetFunc();
         
@@ -280,7 +281,7 @@ void flightControlTask(void* pvParameters) {
         tim.disableTimDShot();
         if(engineArmed) {
             m1.assembleDshotBuffer(motors.motor_1, false);
-            m2.assembleDshotBuffer(motors.motor_2, true);
+            m2.assembleDshotBuffer(motors.motor_2, false);
             m3.assembleDshotBuffer(motors.motor_3, false);
             m4.assembleDshotBuffer(motors.motor_4, false);
             // DEBUG
@@ -290,7 +291,7 @@ void flightControlTask(void* pvParameters) {
             duty_m4 = motors.motor_4;
         } else {
             m1.assembleDshotBuffer(0U, false);
-            m2.assembleDshotBuffer(0U, true);
+            m2.assembleDshotBuffer(0U, false);
             m3.assembleDshotBuffer(0U, false);
             m4.assembleDshotBuffer(0U, false);
 
@@ -322,7 +323,7 @@ void failsafeTask(void* pvParameters) {
     
     taskENTER_CRITICAL();
         vTaskDelete(receiverTaskHandle);
-        vTaskDelete(telemetryTaskHandle);
+        // vTaskDelete(telemetryTaskHandle);
     taskEXIT_CRITICAL();
 
     failsafeControl = std::bit_cast<DroneControlData>(rawPacket.load());

@@ -47,17 +47,18 @@ void SpiHandle::DMAstartTransfer() {
         m_SPI->CR1 |= CR1_SPE;
     }
 
-    m_SPI->CR2 |= (CR2_TXDMAEN | CR2_RXDMAEN);
-    
     GPIO_ptr->setPinState(false, m_CS_PIN);
+
+    m_SPI->CR2 |= (CR2_TXDMAEN | CR2_RXDMAEN);
 }
 
 void SpiHandle::DMAendTransfer() {
     using namespace SPI_SETUP;
 
-    m_SPI->CR2 &= ~(CR2_TXDMAEN | CR2_RXDMAEN);
-
+    while ((m_SPI->SR & SR_TXE) == 0) {}
     while (m_SPI->SR & SR_BSY) {}
+    
+    m_SPI->CR2 &= ~(CR2_TXDMAEN | CR2_RXDMAEN);
     
     GPIO_ptr->setPinState(true, m_CS_PIN); 
 }
