@@ -164,6 +164,8 @@ void receiverTask(void* pvParameters) {
 }
 
 void flightControlTask(void* pvParameters) {
+    constexpr uint32_t FREQ = static_cast<uint32_t>(PID_SETUP::dt * 1000.0F); // in ms
+
     auto* ctx = static_cast<flightControlTaskContext*>(pvParameters);
     auto& spi = ctx->spi_ptr;
     auto& tim = ctx->tim_ptr;
@@ -202,7 +204,7 @@ void flightControlTask(void* pvParameters) {
     } 
 
     while(1) {
-        xTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1U));
+        xTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(FREQ));
 
         ctx->dmaResetFunc();
         
@@ -220,7 +222,7 @@ void flightControlTask(void* pvParameters) {
         isNotWorking = (imuData == imuFail);
   
         taskENTER_CRITICAL();
-        std::memcpy(imuData.data(), std::bit_cast<uint8_t*>(dataAddress), LSM6DS3::SENSOR_DATA_READ_SEQUENCE_LENGTH);
+            std::memcpy(imuData.data(), std::bit_cast<uint8_t*>(dataAddress), LSM6DS3::SENSOR_DATA_READ_SEQUENCE_LENGTH);
         taskEXIT_CRITICAL();
         
         if (isNotWorking) {

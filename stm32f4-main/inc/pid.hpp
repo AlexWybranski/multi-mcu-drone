@@ -6,13 +6,15 @@
 #include <cmath>
 
 namespace PID_SETUP {
-    constexpr float MAX_INPUT = 255.0F;
+    constexpr float MAX_AXLE_INPUT = 255.0F;
     constexpr float MAX_ANGLE = 30.0F;
-    constexpr float SCALE = MAX_ANGLE / MAX_INPUT;
-    constexpr float MAX_OUTPUT = 250.0f;
-    constexpr float MIN_OUTPUT = -250.0f;
-    constexpr float MAX_INTEGRAL = 50.0f;
-    constexpr float MIN_INTEGRAL = -50.0f;
+    constexpr float SCALE = MAX_ANGLE / MAX_AXLE_INPUT;
+    constexpr float MAX_PID_OUTPUT = 150.0f;
+    constexpr float MIN_PID_OUTPUT = -150.0f;
+    constexpr float MAX_I = 50.0f;
+    constexpr float MIN_I = -50.0f;
+
+    constexpr float dt = 0.001F;
 };
 
 struct AxisValues {
@@ -27,7 +29,6 @@ struct PidOutput {
 
 class Pid {
     private:
-        static constexpr float dt = 0.001F;
         static constexpr float PI = 3.14159265F;
         static constexpr float RadianToDegree = 180.0F/PI;
         static constexpr float Kp = 2.0F;
@@ -42,6 +43,7 @@ class Pid {
         AxisValues setAngle{0.0F,0.0F};
         
         constexpr float calculateAlphaD() {
+            using namespace PID_SETUP;
             return ((2 * PI) * CUTOFF_FREQ * dt) / (((2 * PI) * CUTOFF_FREQ * dt) + 1);   
         }
 

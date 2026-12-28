@@ -17,20 +17,20 @@ float debug_output_y = 0.0F;
 void Pid::outputClamp(float& candidate, float& integral, float currentIntegral) {
     using namespace PID_SETUP;
 
-    if (candidate > MAX_OUTPUT) {
-        candidate = MAX_OUTPUT;
+    if (candidate > MAX_PID_OUTPUT) {
+        candidate = MAX_PID_OUTPUT;
         integral -= currentIntegral;
     }
-    if (integral > MAX_INTEGRAL) {
-        integral = MAX_INTEGRAL;
+    if (integral > MAX_I) {
+        integral = MAX_I;
         integral -= currentIntegral;
     }
-    if (candidate < MIN_OUTPUT) {
-        candidate = MIN_OUTPUT;
+    if (candidate < MIN_PID_OUTPUT) {
+        candidate = MIN_PID_OUTPUT;
         integral -= currentIntegral;
     }
-    if (integral < MIN_INTEGRAL) {
-        integral = MIN_INTEGRAL;
+    if (integral < MIN_I) {
+        integral = MIN_I;
         integral -= currentIntegral;
     }
 }
@@ -49,8 +49,8 @@ void Pid::calculateAxisValuesAcc(ImuDataNormalized& imuData) {
 }
 
 void Pid::calculateAxisValuesGyro(ImuDataNormalized& imuData) {
-    gyro.x = imuData.gyro_x * dt;
-    gyro.y = imuData.gyro_y * dt;
+    gyro.x = imuData.gyro_x * PID_SETUP::dt;
+    gyro.y = imuData.gyro_y * PID_SETUP::dt;
 }
 
 void Pid::complementaryFilter() {
@@ -72,6 +72,8 @@ void Pid::inputToAngle(int16_t roll, int16_t pitch) {
 }
 
 void Pid::calculatePID() {
+    using namespace PID_SETUP;
+
     float outP_x{0.0F}, outI_x{0.0F}, outD_x{0.0F};
     float outP_y{0.0F}, outI_y{0.0F}, outD_y{0.0F};
 
