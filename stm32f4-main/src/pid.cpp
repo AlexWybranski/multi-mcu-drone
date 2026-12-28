@@ -1,20 +1,46 @@
 #include "pid.hpp"
 
 // DEBUG VARIABLES
-// float real_angle_x, real_angle_y;
-// float set_angle_x, set_angle_y;
+float debug_real_angle_x, debug_real_angle_y;
+float debug_set_angle_x, debug_set_angle_y;
+float debug_integralX = 0.0F;
+float debug_integralY = 0.0F;
+float debug_partP_x = 0.0F;
+float debug_partP_y = 0.0F;
+float debug_partI_x = 0.0F;
+float debug_partI_y = 0.0F;
+float debug_partD_x = 0.0F;
+float debug_partD_y = 0.0F;
+float debug_output_x = 0.0F;
+float debug_output_y = 0.0F;
 
 void Pid::outputClamp(float& candidate, float& integral, float currentIntegral) {
     using namespace PID_SETUP;
 
-    if (candidate > MAX_OUTPUT) {
-        candidate = MAX_OUTPUT;
+    if (candidate > MAX_PID_OUTPUT) {
+        candidate = MAX_PID_OUTPUT;
         integral -= currentIntegral;
     }
-    if (candidate < MIN_OUTPUT) {
-        candidate = MIN_OUTPUT;
+    if (integral > MAX_I) {
+        integral = MAX_I;
         integral -= currentIntegral;
     }
+    if (candidate < MIN_PID_OUTPUT) {
+        candidate = MIN_PID_OUTPUT;
+        integral -= currentIntegral;
+    }
+    if (integral < MIN_I) {
+        integral = MIN_I;
+        integral -= currentIntegral;
+    }
+}
+
+float Pid::filterD(float& currentD, float& lastD) {
+    float filteredD{0.0F};
+
+    filteredD = (alphaD * currentD) + ((1 - alphaD) * lastD);
+
+    return filteredD;
 }
 
 void Pid::calculateAxisValuesAcc(ImuDataNormalized& imuData) {
@@ -23,34 +49,36 @@ void Pid::calculateAxisValuesAcc(ImuDataNormalized& imuData) {
 }
 
 void Pid::calculateAxisValuesGyro(ImuDataNormalized& imuData) {
-    gyro.x = imuData.gyro_x * dt;
-    gyro.y = imuData.gyro_y * dt;
+    gyro.x = imuData.gyro_x * PID_SETUP::dt;
+    gyro.y = imuData.gyro_y * PID_SETUP::dt;
 }
 
 void Pid::complementaryFilter() {
-    realAngle.y = alpha * (realAngle.y + gyro.y) + (1 - alpha) * acc.y;
+    realAngle.y = (alpha * (realAngle.y + gyro.y) + (1 - alpha) * acc.y);
     realAngle.x = alpha * (realAngle.x + gyro.x) + (1 - alpha) * acc.x;
 
     // DEBUG VARIABLES
-    // real_angle_x = realAngle.x;
-    // real_angle_y = realAngle.y;
+    debug_real_angle_x = realAngle.x;
+    debug_real_angle_y = realAngle.y;
 }
 
 void Pid::inputToAngle(int16_t roll, int16_t pitch) {
-    setAngle.x = roll * PID_SETUP::SCALE;
-    setAngle.y = pitch * PID_SETUP::SCALE;
+    setAngle.x = static_cast<float>(roll) * PID_SETUP::SCALE;
+    setAngle.y = static_cast<float>(pitch) * PID_SETUP::SCALE;
 
     // DEBUG VARIABLES
-    // set_angle_x = setAngle.x;
-    // set_angle_y = setAngle.y;
+    debug_set_angle_x = setAngle.x;
+    debug_set_angle_y = setAngle.y;
 }
 
 void Pid::calculatePID() {
-    float outP_x{0}, outI_x{0}, outD_x{0};
-    float outP_y{0}, outI_y{0}, outD_y{0};
+    using namespace PID_SETUP;
+
+    float outP_x{0.0F}, outI_x{0.0F}, outD_x{0.0F};
+    float outP_y{0.0F}, outI_y{0.0F}, outD_y{0.0F};
 
     // ERRORS
-    float errorY = setAngle.y - realAngle.y;
+    float errorY = setAngle.y - (realAngle.y + 2.4F);
     float errorX = setAngle.x - realAngle.x;
 
     // P
@@ -67,8 +95,16 @@ void Pid::calculatePID() {
     outI_y = Ki * integralY;
 
     // D
-    outD_x = Kd * (errorX - prevErrorX) / dt;
-    outD_y = Kd * (errorY - prevErrorY) / dt;
+    float currentD_x{0.0F}, currentD_y{0.0F};
+
+    currentD_x = Kd * (errorX - prevErrorX) / dt;
+    currentD_y = Kd * (errorY - prevErrorY) / dt;
+
+    outD_x = filterD(currentD_x, lastD_x);
+    outD_y = filterD(currentD_y, lastD_y);
+
+    lastD_x = outD_x;
+    lastD_y = outD_y;
 
     // ACCUMULATE
     prevErrorX = errorX;
@@ -81,12 +117,24 @@ void Pid::calculatePID() {
     outputClamp(outRoll, integralX, currentIntegralX);
     outputClamp(outPitch, integralY, currentIntegralY);
 
+    // DEBUG
+    debug_integralX = integralX;
+    debug_integralY = integralY;
+    debug_partP_x = outP_x;
+    debug_partP_y = outP_y;
+    debug_partI_x = outI_x;
+    debug_partI_y = outI_y;
+    debug_partD_x = outD_x;
+    debug_partD_y = outD_y;
+    debug_output_x = outRoll;
+    debug_output_y = outPitch;
+
     // OUTPUT
     pidOutput.roll = outRoll;
     pidOutput.pitch = outPitch;
 }
 
 void Pid::resetIntegrals() {
-    integralX = 0.0f;
-    integralY = 0.0f;
+    integralX = 0.0F;
+    integralY = 0.0F;
 }

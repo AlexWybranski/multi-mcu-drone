@@ -5,13 +5,13 @@
 
 #include "dronePacket.hpp"
 #include "pid.hpp"
-#include "tim.hpp"
+#include "tim.hpp" // IWYU pragma: keep
 
 namespace MOTOR_SETUP {
-    static constexpr int16_t DUTY_MIN = 25U;
-    static constexpr int16_t DUTY_MAX = TIM_SETUP::MAX_DUTY - 25U;
-    static constexpr int16_t YAW_LEFT_STEP = 32U;
-    static constexpr int16_t YAW_RIGHT_STEP = -32;
+    static constexpr int16_t DUTY_MIN = 165U;
+    static constexpr int16_t DUTY_MAX = 650U;
+    static constexpr float YAW_LEFT_STEP = 20.0F;
+    static constexpr float YAW_RIGHT_STEP = -20.0F;
 }
 
 struct MotorInputs {
@@ -20,10 +20,10 @@ struct MotorInputs {
 
 /*
     Decription of physical connection to ESC
-    1 - CW  - Right Rear
-    2 - CCW - Right Front
-    3 - CCW - Left Rear
-    4 - CW  - Left Front
+    1 - CW  - Right Front
+    2 - CCW - Left Front
+    3 - CCW - Right Rear
+    4 - CW  - Left Rear
 */
 struct MotorPWMs {
     uint16_t motor_1, motor_2, motor_3, motor_4;

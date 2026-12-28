@@ -7,7 +7,7 @@ void SpiHandle::init(uint32_t CS_PIN_NUM) {
 
     uint32_t cr1RegMask = 0;
     cr1RegMask |=   (
-                        CR1_BR_VAL | 
+                        CR1_BR_750K | 
                         CR1_SSM |
                         CR1_SSI |
                         CR1_MSTR |
@@ -47,17 +47,18 @@ void SpiHandle::DMAstartTransfer() {
         m_SPI->CR1 |= CR1_SPE;
     }
 
-    m_SPI->CR2 |= (CR2_TXDMAEN | CR2_RXDMAEN);
-    
     GPIO_ptr->setPinState(false, m_CS_PIN);
+
+    m_SPI->CR2 |= (CR2_TXDMAEN | CR2_RXDMAEN);
 }
 
 void SpiHandle::DMAendTransfer() {
     using namespace SPI_SETUP;
 
-    m_SPI->CR2 &= ~(CR2_TXDMAEN | CR2_RXDMAEN);
-
+    while ((m_SPI->SR & SR_TXE) == 0) {}
     while (m_SPI->SR & SR_BSY) {}
+    
+    m_SPI->CR2 &= ~(CR2_TXDMAEN | CR2_RXDMAEN);
     
     GPIO_ptr->setPinState(true, m_CS_PIN); 
 }
@@ -73,6 +74,7 @@ void SpiHandle::POLLread_write(const uint8_t* txBuff, uint8_t* rxBuff, std::size
 
     GPIO_ptr->setPinState(false, m_CS_PIN);
 
+    //NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     for (uint32_t i = 0; i < static_cast<uint32_t>(size); ++i) {
         while (!(m_SPI->SR & SR_TXE)) {}
 
@@ -86,6 +88,7 @@ void SpiHandle::POLLread_write(const uint8_t* txBuff, uint8_t* rxBuff, std::size
             rxBuff[i] = static_cast<uint8_t>(rxDummy);
         }
     }
+    //NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 
     while (m_SPI->SR & SR_BSY) {}
 
