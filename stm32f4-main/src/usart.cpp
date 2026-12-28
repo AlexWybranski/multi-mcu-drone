@@ -79,10 +79,10 @@ void UsartHandle::setDmaResetFunc(DmaResetFunc func) {
 
 void UsartHandle::handleIRQ() {
     using namespace USART_SETUP;
-    [[maybe_unused]]uint32_t srReg = m_USART->SR;
-    [[maybe_unused]]uint32_t dummyDR = m_USART->DR;
-
+    volatile const uint32_t srReg = m_USART->SR;
+    
     if ((srReg & SR_ORE) && (m_USART->CR3 & CR3_EIE)) {
+        static_cast<void>(m_USART->DR);
         dmaResetStream();
     }
 
@@ -93,6 +93,7 @@ void UsartHandle::handleIRQ() {
     */
     if ((srReg & SR_IDLE) && (m_USART->CR1 & CR1_IDLEIE)) {
         if (!dmaIsWholePackageReceived()) {
+            static_cast<void>(m_USART->DR);
             dmaResetStream();
         }
         // else dma irq will handle passing adress to task and no action is needed

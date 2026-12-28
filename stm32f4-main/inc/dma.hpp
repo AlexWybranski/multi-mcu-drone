@@ -273,7 +273,7 @@ class DmaStreamHandle {
 
         void enableStream() {
             if((m_DMA_Stream->SCR & DMA_SETUP::ENABLE )!= 0U) {
-                while ((m_DMA_Stream->SCR & DMA_SETUP::ENABLE )!= 0U) {
+                while ((m_DMA_Stream->SCR & DMA_SETUP::ENABLE) != 0U) {
                 
                 }
             }

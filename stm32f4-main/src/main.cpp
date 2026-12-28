@@ -253,8 +253,6 @@ int main() {
     
     spi2.init(GPIOB_PINS::SPI2_SCS);
 
-    uart1.init();
-
     uart1.setDmaFunc([]() {
         return dma2s5_uartrx.checkBuffer();
     });
@@ -263,6 +261,8 @@ int main() {
         dma2s5_uartrx.disableStream();
         dma2s5_uartrx.enableStream();
     });
+
+    uart1.init();
 
     initIRQs(nvic);
     

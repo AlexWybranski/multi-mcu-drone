@@ -11,7 +11,6 @@ void initClocks(RccHandle& rcc) {
     rcc.enableAHB1PeripheralClock(AHB1_PERIPHERAL_BITS::CRCEN);
 
     rcc.enableAPB1PeripheralClock(APB1_PERIPHERAL_BITS::SPI2EN);
-    rcc.enableAPB1PeripheralClock(APB1_PERIPHERAL_BITS::USART2EN);
 
     rcc.enableAPB2PeripheralClock(APB2_PERIPHERAL_BITS::USART1EN);
     rcc.enableAPB2PeripheralClock(APB2_PERIPHERAL_BITS::TIM1EN);
@@ -24,8 +23,8 @@ void initIRQs(Nvic& nvic) {
     nvic.setIrqPriority(NVIC_IRQs::DMA1_Stream5_IRQ, NVIC_IRQs::DMA1_Stream5_IRQ_Priority);
     nvic.enableIRQ(NVIC_IRQs::DMA2_Stream5_IRQ);
     nvic.setIrqPriority(NVIC_IRQs::DMA2_Stream5_IRQ, NVIC_IRQs::DMA2_Stream5_IRQ_Priority);
-    //nvic.enableIRQ(NVIC_IRQs::USART1_IRQ);
-    //nvic.setIrqPriority(NVIC_IRQs::USART1_IRQ, NVIC_IRQs::USART1_IRQ_Priority);
+    nvic.enableIRQ(NVIC_IRQs::USART1_IRQ);
+    nvic.setIrqPriority(NVIC_IRQs::USART1_IRQ, NVIC_IRQs::USART1_IRQ_Priority);
 }
 
 void initGpio(GpioHandle& gpioA, GpioHandle& gpioB, GpioHandle& gpioC) {

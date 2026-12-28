@@ -52,7 +52,6 @@ TaskHandle_t getFailsafeTaskHandle() {
 //NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
 namespace {
     std::atomic<uint32_t> rawPacket{0U};
-    std::atomic<bool> g_hasLanded{false};
     std::atomic<bool> g_packetUpdated{false};
 }
 //NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
@@ -188,23 +187,22 @@ void flightControlTask(void* pvParameters) {
     TickType_t xLastWakeTime = xTaskGetTickCount();
 
     bool engineArmed{false};
-    bool hasLanded{false};
     bool packetUpdated{false};
     bool isNotWorking{false};
 
     spi.setCsHigh();
-    vTaskDelay(pdMS_TO_TICKS(5));
+    vTaskDelay(pdMS_TO_TICKS(5U));
     spi.setCsLow();
-    vTaskDelay(pdMS_TO_TICKS(5));
+    vTaskDelay(pdMS_TO_TICKS(5U));
     spi.setCsHigh();
-    vTaskDelay(pdMS_TO_TICKS(5));
+    vTaskDelay(pdMS_TO_TICKS(5U));
 
     if(!initImu(spi)) {
         return;
     } 
 
     while(1) {
-        xTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
+        xTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1U));
 
         ctx->dmaResetFunc();
         
@@ -255,8 +253,6 @@ void flightControlTask(void* pvParameters) {
 
         pid.inputToAngle(packet.roll, packet.pitch);
 
-        hasLanded = g_hasLanded.load();
-
         if (packet.throttle < 10U) {
             pid.resetIntegrals();
         }
@@ -268,10 +264,10 @@ void flightControlTask(void* pvParameters) {
         if ((packet.buttonControlReg & ControlRegister::ENGINE_ARM) && engineArmed == false) {
             engineArmed = true;
             pid.resetIntegrals();
-        } else if (((packet.buttonControlReg & ControlRegister::ENGINE_ARM) == false) /*&& hasLanded*/ && engineArmed) {
+        } else if (((packet.buttonControlReg & ControlRegister::ENGINE_ARM) == false) && engineArmed) {
             engineArmed = false;
             pid.resetIntegrals();
-        } else if (((packet.buttonControlReg & ControlRegister::NO_PAD) && hasLanded) && engineArmed) {
+        } else if ((packet.buttonControlReg & ControlRegister::NO_PAD) && engineArmed) {
             engineArmed = false;
             pid.resetIntegrals();
         }
@@ -344,14 +340,14 @@ void failsafeTask(void* pvParameters) {
                 
                 rawPacket.store(std::bit_cast<uint32_t>(failsafeControl));
                 g_packetUpdated.store(true);
-                vTaskDelay(pdMS_TO_TICKS(50));
+                vTaskDelay(pdMS_TO_TICKS(50U));
             }
         }
         finished = true;
         failsafeControl = {0U, 0U, 0U, 0U};
         rawPacket.store(std::bit_cast<uint32_t>(failsafeControl));
         g_packetUpdated.store(true);
-        vTaskDelay(pdMS_TO_TICKS(1));
+        vTaskDelay(pdMS_TO_TICKS(10U));
     }
 }
 
