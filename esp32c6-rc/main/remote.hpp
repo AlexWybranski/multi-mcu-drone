@@ -33,8 +33,8 @@ namespace ConstantValues {
     constexpr size_t PACKET_SIZE = sizeof(DroneControlPacket);
     
     constexpr uint8_t N_THROTTLE = 128U;
-    constexpr uint8_t N_ROLL = 128U;
-    constexpr uint8_t N_PITCH = 128U;
+    constexpr uint8_t N_ROLL = 0U;
+    constexpr uint8_t N_PITCH = 0U;
     constexpr uint8_t N_BUTTON_REG = 0U;
 
     constexpr std::array<uint8_t, PACKET_DATA_SIZE> NEUTRAL_DATA{N_THROTTLE, N_ROLL, N_PITCH, N_BUTTON_REG};

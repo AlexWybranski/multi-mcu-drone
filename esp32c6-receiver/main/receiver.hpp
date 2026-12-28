@@ -1,8 +1,9 @@
 #include "dronePacket.hpp"
 
 extern "C" {
-    #include "esp_now.h"
-    #include "driver/uart.h"
+    #include "esp_now.h" // IWYU pragma: keep
+    #include "driver/uart.h" // IWYU pragma: keep
+    #include "driver/gpio.h" // IWYU pragma: keep
 }
 
 namespace PWM_SETUP {
@@ -16,7 +17,6 @@ namespace PWM_SETUP {
 
 class Receiver {
     private:
-        static inline DroneControlPacket m_packet;
         static inline const uart_port_t m_uart_num = UART_NUM_1;
         static inline uint32_t duty = PWM_SETUP::PWM_MIN_DUTY;
     public:
@@ -27,4 +27,10 @@ class Receiver {
         static void initUart();
 
         static void initPwm();
+
+        static void initExtAntenna();
+
+        static void initUserDiode();
+
+        static void turnUserDiodeOff();
 };
