@@ -47,7 +47,8 @@ class Pid {
             return ((2 * PI) * CUTOFF_FREQ * dt) / (((2 * PI) * CUTOFF_FREQ * dt) + 1);   
         }
 
-        void outputClamp(float& candidate, float& integral, float currentIntegral);
+        void outputClamp(float& candidate);
+        void antiWindup(float& out_I, float& integral, float currentIntegral);
         float filterD(float& currentD, float& lastD);
 
         float alpha = 0.995F; // for complementary filter (imu and acc)

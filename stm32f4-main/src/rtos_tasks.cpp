@@ -214,7 +214,7 @@ void flightControlTask(void* pvParameters) {
             0,
             0xFFFFFFFF,
             &dataAddress,
-            portMAX_DELAY
+            portMAX_DELAY 
         );
         
         spi.DMAendTransfer();
@@ -267,9 +267,6 @@ void flightControlTask(void* pvParameters) {
             engineArmed = true;
             pid.resetIntegrals();
         } else if (((packet.buttonControlReg & ControlRegister::ENGINE_ARM) == false) && engineArmed) {
-            engineArmed = false;
-            pid.resetIntegrals();
-        } else if ((packet.buttonControlReg & ControlRegister::NO_PAD) && engineArmed) {
             engineArmed = false;
             pid.resetIntegrals();
         }
@@ -334,7 +331,7 @@ void failsafeTask(void* pvParameters) {
 
     while(1) {
         if (!finished) {
-            for (uint8_t i = 100U; i > 0; i--) {
+            for (uint8_t i = 100U; i > 0; --i) {
                 failsafeControl.pitch = 0;
                 failsafeControl.roll = 0;
                 failsafeControl.throttle = i;

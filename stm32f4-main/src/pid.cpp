@@ -14,23 +14,28 @@ float debug_partD_y = 0.0F;
 float debug_output_x = 0.0F;
 float debug_output_y = 0.0F;
 
-void Pid::outputClamp(float& candidate, float& integral, float currentIntegral) {
+void Pid::outputClamp(float& candidate) {
     using namespace PID_SETUP;
 
     if (candidate > MAX_PID_OUTPUT) {
         candidate = MAX_PID_OUTPUT;
-        integral -= currentIntegral;
     }
-    if (integral > MAX_I) {
-        integral = MAX_I;
-        integral -= currentIntegral;
-    }
+
     if (candidate < MIN_PID_OUTPUT) {
         candidate = MIN_PID_OUTPUT;
+    }
+}
+
+void Pid::antiWindup(float& out_I, float& integral, float currentIntegral) {
+    using namespace PID_SETUP;
+
+    if(out_I > MAX_I) {
+        out_I = MAX_I;
         integral -= currentIntegral;
     }
-    if (integral < MIN_I) {
-        integral = MIN_I;
+
+    if (out_I < MIN_I) {
+        out_I = MIN_I;
         integral -= currentIntegral;
     }
 }
@@ -94,6 +99,9 @@ void Pid::calculatePID() {
     outI_x = Ki * integralX;
     outI_y = Ki * integralY;
 
+    antiWindup(outI_x, integralX, currentIntegralX);
+    antiWindup(outI_y, integralY, currentIntegralY);
+
     // D
     float currentD_x{0.0F}, currentD_y{0.0F};
 
@@ -114,8 +122,8 @@ void Pid::calculatePID() {
     float outPitch = outP_y + outI_y + outD_y;
 
     // CLAMP AND ANTI-WINDUP
-    outputClamp(outRoll, integralX, currentIntegralX);
-    outputClamp(outPitch, integralY, currentIntegralY);
+    outputClamp(outRoll);
+    outputClamp(outPitch);
 
     // DEBUG
     debug_integralX = integralX;
