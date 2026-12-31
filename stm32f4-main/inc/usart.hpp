@@ -5,6 +5,8 @@
 namespace USART_SETUP {
     constexpr uint32_t REG_RESET_VAL = 0U;
 
+    constexpr uint32_t SR_FE = (0b1U << 1U);
+    constexpr uint32_t SR_NF = (0b1U << 2U);
     constexpr uint32_t SR_ORE = (0b1U << 3U);
     constexpr uint32_t SR_IDLE = (0b1U << 4U);
 

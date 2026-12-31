@@ -211,5 +211,15 @@ void Reset_Handler(void) {
     }
 
     __libc_init_array();
+
+    volatile uint32_t counter = 0U;
+    uint32_t tmp = counter;
+    uint32_t limit = 16*1000000;
+
+    while (counter < limit) {
+        tmp = counter + 1;
+        counter = tmp;
+    }
+
     main();
 }

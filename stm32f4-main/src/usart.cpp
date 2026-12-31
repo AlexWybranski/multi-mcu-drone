@@ -25,8 +25,9 @@ void UsartHandle::init() {
     m_USART->CR1 = REG_RESET_VAL;
     m_USART->CR1 |= CR1_RE;
     m_USART->CR1 |= CR1_IDLEIE;
-
+    
     m_USART->CR3 = REG_RESET_VAL;
+    m_USART->CR3 |= CR3_EIE;
     m_USART->CR3 |= CR3_DMAR;
 
     constexpr uint32_t brrValue = calculateBRRregValue();
@@ -79,9 +80,9 @@ void UsartHandle::setDmaResetFunc(DmaResetFunc func) {
 
 void UsartHandle::handleIRQ() {
     using namespace USART_SETUP;
-    volatile const uint32_t srReg = m_USART->SR;
+    const uint32_t srReg = m_USART->SR;
     
-    if ((srReg & SR_ORE) && (m_USART->CR3 & CR3_EIE)) {
+    if ((srReg & (SR_ORE | SR_FE | SR_NF)) && (m_USART->CR3 & CR3_EIE)) {
         static_cast<void>(m_USART->DR);
         dmaResetStream();
     }
@@ -92,8 +93,8 @@ void UsartHandle::handleIRQ() {
         if there is no synchronization this irq will reset dma stream between packages
     */
     if ((srReg & SR_IDLE) && (m_USART->CR1 & CR1_IDLEIE)) {
+        static_cast<void>(m_USART->DR);
         if (!dmaIsWholePackageReceived()) {
-            static_cast<void>(m_USART->DR);
             dmaResetStream();
         }
         // else dma irq will handle passing adress to task and no action is needed

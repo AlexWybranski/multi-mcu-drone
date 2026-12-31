@@ -8,7 +8,7 @@
 #include "tim.hpp" // IWYU pragma: keep
 
 namespace MOTOR_SETUP {
-    static constexpr int16_t DUTY_MIN = 165U;
+    static constexpr int16_t DUTY_MIN = 185U;
     static constexpr int16_t DUTY_MAX = 650U;
     static constexpr float YAW_LEFT_STEP = 20.0F;
     static constexpr float YAW_RIGHT_STEP = -20.0F;

@@ -31,9 +31,9 @@ class Pid {
     private:
         static constexpr float PI = 3.14159265F;
         static constexpr float RadianToDegree = 180.0F/PI;
-        static constexpr float Kp = 2.0F;
-        static constexpr float Ki = 0.6F;
-        static constexpr float Kd = 0.7F;
+        static constexpr float Kp = 1.5F;
+        static constexpr float Ki = 0.5F;
+        static constexpr float Kd = 0.6F;
 
         static constexpr float CUTOFF_FREQ = 50.0F;
         
